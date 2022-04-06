@@ -9,6 +9,7 @@
   "files": [
     "vendor",
     "index.js",
+    "pdf.js",
     "pdf.css"
   ],
   "repository": {
