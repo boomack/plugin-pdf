@@ -1,12 +1,8 @@
 .pdf-progress {
-    width: 76%;
     height: 1rem;
-    margin-left: 12%;
-    margin-right: 12%;
-    margin-top: calc(50% - 0.5rem);
-    margin-bottom: calc(50% - 0.5rem);
+    width: 75%;
+    margin: 1rem auto;
     padding: 0;
-    background: #EEE;
     border-radius: 2px;
     overflow: hidden;
 }
@@ -15,6 +11,4 @@
     height: 100%;
     display: block;
     margin: 0;
-    background-color: #AAA;
-    /* transition: width 200ms linear 0; */
 }

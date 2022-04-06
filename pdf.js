@@ -7,15 +7,25 @@ var pdfjsLib;
 
 window.boomackPluginPdf = {
 
-    initialize: function (eId, staticBase, url, {
-        pageNo = 1,
-    } = {}) {
+    initialize: function (eId, staticBase, url, { pageNo }) {
+
         pdfjsLib.GlobalWorkerOptions.workerSrc = staticBase + 'pdf.worker.js';
 
-        let progressElement = document.getElementById('pdf-progress-' + eId);
-        let progressBar = progressElement.querySelector('.pdf-progress-bar');
         const canvas = document.getElementById('pdf-view-' + eId);
         const slotId = boomack.getSlotIdFor(canvas);
+        const slot = document.getElementById('slot-' + slotId);
+        const scaling = slot.classList.contains('content-scale')
+            ? slot.getAttribute('data-scale')
+            : null;
+
+        $(boomack.replaceThemeProperties(
+            `<div id="pdf-progress-${eId}" class="pdf-progress" ` +
+            'style="background: ${dark-white};">' +
+            '<span class="pdf-progress-bar" style="background: ${light-grey};"></span>' +
+            '</div>')).insertBefore(canvas);
+        let progressElement = document.getElementById('pdf-progress-' + eId);
+        let progressBar = progressElement.querySelector('.pdf-progress-bar');
+
         let pdf = null;
         let page = null;
         let renderTask = null;
@@ -41,44 +51,68 @@ window.boomackPluginPdf = {
             zoomed: { width: 0, height: 0 },
         };
 
+        function calculateGeometry(g) {
+            const docTall = g.docAspectRatio > g.slotAspectRatio;
+            // Setup viewport size
+            g.canvasWidth = docTall
+                ? g.slotHeight / g.docAspectRatio
+                : g.slotWidth;
+            g.canvasHeight = docTall
+                ? g.slotHeight
+                : g.slotWidth * g.docAspectRatio;
+
+            const f = docTall
+                ? g.slotHeight / g.zoomedSlotHeight
+                : g.slotWidth / g.zoomedSlotWidth;
+            // Support HiDPI-screens.
+            const outputScale = (window.devicePixelRatio || 1) * f;
+
+            g.renderWidth = g.canvasWidth * outputScale;
+            g.renderHeight = g.canvasHeight * outputScale;
+
+            const fi = docTall
+                ? g.canvasHeight / g.docHeight
+                : g.canvasWidth / g.docWidth;
+            g.renderTransform =
+                [outputScale * fi, 0, 0,
+                 outputScale * fi, 0, 0];
+        }
+
         async function render() {
             if (!page) return;
             if (renderTask) {
                 renderTask.cancel();
                 renderTask = null;
             }
-            const scale = 1;
+            const scale = 96 / 72;
             const viewport = page.getViewport({ scale });
 
-            const dw = viewport.width;
-            const dh = viewport.height;
-            const dR = dw > 0 ? dh / dw : 0;
-            const sw = slotSize.size.width;
-            const sh = slotSize.size.height;
-            const zsw = slotSize.zoomed.width;
-            const zsh = slotSize.zoomed.height;
-            const sR = sw > 0 ? sh / sw : 0;
+            const geom = {
+                docWidth: viewport.width,
+                docHeight: viewport.height,
+                slotWidth: slotSize.size.width,
+                slotHeight: slotSize.size.height,
+                zoomedSlotWidth: slotSize.zoomed.width,
+                zoomedSlotHeight: slotSize.zoomed.height,
+                canvasWidth: undefined,
+                canvasHeight: undefined,
+                renderWidth: undefined,
+                renderHeight: undefined,
+                renderTransform: undefined,
+            }
+            geom.docAspectRatio = geom.docWidth > 0 ? geom.docHeight / geom.docWidth : 0;
+            geom.slotAspectRatio = geom.slotWidth > 0 ? geom.slotHeight / geom.slotWidth : 0;
 
-            // Setup viewport size
-            const csw = dR > sR ? sh / dR : sw;
-            const csh = dR > sR ? sh : sw * dR;
-            canvas.style.width = Math.floor(csw) + "px";
-            canvas.style.height = Math.floor(csh) + "px";
+            calculateGeometry(geom);
 
-            // Support HiDPI-screens.
-            const f = 96 / 72 * (dR > sR ? sh / zsh : sw / zsw);
-            const outputScale = window.devicePixelRatio * f || f;
-
-            canvas.width = Math.floor(csw * outputScale);
-            canvas.height = Math.floor(csh * outputScale);
-            const fi = dR > sR ? csh / dh : csw / dw;
-            const transform = outputScale !== 1
-                ? [outputScale * fi, 0, 0, outputScale * fi, 0, 0]
-                : null;
+            canvas.style.width = Math.floor(geom.canvasWidth) + "px";
+            canvas.style.height = Math.floor(geom.canvasHeight) + "px";
+            canvas.width = Math.floor(geom.renderWidth);
+            canvas.height = Math.floor(geom.renderHeight);
 
             const renderContext = {
                 canvasContext: canvas.getContext("2d"),
-                transform,
+                transform: geom.renderTransform,
                 viewport,
             };
             renderTask = page.render(renderContext);
