@@ -11,7 +11,7 @@ function cleanUpOptions(o) {
 function rendererPdf (url, {options, staticBase}) {
 	cleanUpOptions(options);
 	const eId = uuid();
-	const html = `<canvas class="pdf-view" id="pdf-view-${eId}" style="direction: ltr;"></canvas><script>
+	const html = `<div id="pdf-progress-${eId}" class="pdf-progress"><span class="pdf-progress-bar"></span></div><canvas class="pdf-view" id="pdf-view-${eId}" style="display:none; direction: ltr;"></canvas><script>
 	boomack.run(function () {
 		try {
 			boomackPluginPdf.initialize('${eId}', '${staticBase}', '${url}', ${JSON.stringify(options)});
