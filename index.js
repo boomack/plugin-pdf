@@ -1,5 +1,23 @@
 /* jshint esversion: 8 */
 
+/*
+
+Example Options:
+{
+	pageLabel: 'IXX',
+	border: 3,
+	scale: 'contain'
+}
+...or:
+{
+	pageNo: 123,
+	border: false,
+	shadow: true,
+	align: 'top center'
+}
+
+*/
+
 const path = require('path');
 const { v4: uuid } = require('uuid');
 
