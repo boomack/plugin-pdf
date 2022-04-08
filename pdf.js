@@ -14,7 +14,7 @@ window.boomackPluginPdf = {
         const canvas = document.getElementById('pdf-view-' + eId);
         const slotId = boomack.getSlotIdFor(canvas);
         const slot = document.getElementById('slot-' + slotId);
-        const scaling = slot.classList.contains('content-scale')
+        const slotContentScale = slot.classList.contains('content-scale')
             ? slot.getAttribute('data-scale')
             : null;
 
@@ -51,31 +51,120 @@ window.boomackPluginPdf = {
             zoomed: { width: 0, height: 0 },
         };
 
-        function calculateGeometry(g) {
-            const docTall = g.docAspectRatio > g.slotAspectRatio;
-            // Setup viewport size
-            g.canvasWidth = docTall
-                ? g.slotHeight / g.docAspectRatio
-                : g.slotWidth;
-            g.canvasHeight = docTall
-                ? g.slotHeight
-                : g.slotWidth * g.docAspectRatio;
+        function calculateGeometry(viewport) {
+            const slotWidth = slotSize.size.width;
+            const slotHeight = slotSize.size.height;
+            const slotAR = slotWidth > 0 ? slotHeight / slotWidth : 0;
+            const zoomFactor = slotWidth > slotHeight
+                ? slotWidth / slotSize.zoomed.width
+                : slotHeight / slotSize.zoomed.height;
 
-            const f = docTall
-                ? g.slotHeight / g.zoomedSlotHeight
-                : g.slotWidth / g.zoomedSlotWidth;
-            // Support HiDPI-screens.
-            const outputScale = (window.devicePixelRatio || 1) * f;
+            const docWidth = viewport.width;
+            const docHeight = viewport.height;
+            const docAR = docWidth > 0 ? docHeight / docWidth : 0;
+            const tallDoc = docAR > slotAR;
 
-            g.renderWidth = g.canvasWidth * outputScale;
-            g.renderHeight = g.canvasHeight * outputScale;
-
-            const fi = docTall
-                ? g.canvasHeight / g.docHeight
-                : g.canvasWidth / g.docWidth;
-            g.renderTransform =
-                [outputScale * fi, 0, 0,
-                 outputScale * fi, 0, 0];
+            const screenScale = window.devicePixelRatio || 1;
+            let f = screenScale;
+            let fitFactor = null;
+            const g = {
+                canvas: { w: null, h: null },
+                render: { w: null, h: null, transform: [1, 0, 0, 1, 0, 0] },
+                offset: { x: 0, y: 0 },
+            };
+            switch (slotContentScale) {
+                case 'fill':
+                    g.canvas.w = slotWidth;
+                    g.canvas.h = slotHeight;
+                    g.render.w = slotWidth * f;
+                    g.render.h = slotHeight * f;
+                    g.render.transform =
+                        [f * (slotWidth / docWidth), 0,
+                         0, f * (slotHeight / docHeight),
+                         0, 0]
+                    break;
+                case 'contain':
+                    fitFactor = tallDoc ? slotHeight / docHeight : slotWidth / docWidth
+                    if (tallDoc) {
+                        g.canvas.w = slotHeight / docAR;
+                        g.canvas.h = slotHeight;
+                        g.offset.x = (slotWidth - g.canvas.w) / 2;
+                    } else {
+                        g.canvas.w = slotWidth;
+                        g.canvas.h = slotWidth * docAR;
+                        g.offset.y = (slotHeight - g.canvas.h) / 2;
+                    }
+                    g.render.w = g.canvas.w * f;
+                    g.render.h = g.canvas.h * f;
+                    g.render.transform =
+                        [f * fitFactor, 0,
+                         0, f * fitFactor,
+                         0, 0];
+                    break;
+                case 'cover':
+                    g.canvas.w = slotWidth;
+                    g.canvas.h = slotHeight;
+                    g.render.w = slotWidth * f;
+                    g.render.h = slotHeight * f;
+                    if (tallDoc) {
+                        fitFactor = slotWidth / docWidth;
+                        g.render.transform =
+                            [f * fitFactor, 0,
+                             0, f * fitFactor,
+                             0, (slotHeight - slotWidth * docAR) / 2];
+                    } else {
+                        fitFactor = slotHeight / docHeight;
+                        g.render.transform =
+                            [f * fitFactor, 0,
+                             0, f * fitFactor,
+                             (slotWidth - slotHeight / docAR) / 2, 0];
+                    }
+                    break;
+                case 'auto':
+                case 'scale-down':
+                    fitFactor = tallDoc ? slotHeight / docHeight : slotWidth / docWidth
+                    if (fitFactor < 1) {
+                        if (tallDoc) {
+                            g.canvas.w = slotHeight / docAR;
+                            g.canvas.h = slotHeight;
+                            g.offset.x = (slotWidth - g.canvas.w) / 2;
+                        } else {
+                            g.canvas.w = slotWidth;
+                            g.canvas.h = slotWidth * docAR;
+                            g.offset.y = (slotHeight - g.canvas.h) / 2;
+                        }
+                        g.render.w = g.canvas.w * f;
+                        g.render.h = g.canvas.h * f;
+                        g.render.transform =
+                            [f * fitFactor, 0,
+                            0, f * fitFactor,
+                            0, 0];
+                    } else {
+                        g.canvas.w = docWidth;
+                        g.canvas.h = docHeight;
+                        g.render.w = docWidth * f;
+                        g.render.h = docHeight * f;
+                        g.offset.x = (slotWidth - docWidth) / 2;
+                        g.offset.y = (slotHeight - docHeight) / 2;
+                        g.render.transform =
+                            [f, 0,
+                            0, f,
+                            0, 0];
+                        }
+                    break;
+                default:
+                    g.canvas.w = docWidth;
+                    g.canvas.h = docHeight;
+                    f = screenScale * zoomFactor;
+                    g.render.w = docWidth * f;
+                    g.render.h = docHeight * f;
+                    g.render.transform =
+                        [f, 0,
+                        0, f,
+                        0, 0];
+                    break;
+            }
+            return g;
         }
 
         async function render() {
@@ -87,34 +176,24 @@ window.boomackPluginPdf = {
             const scale = 96 / 72;
             const viewport = page.getViewport({ scale });
 
-            const geom = {
-                docWidth: viewport.width,
-                docHeight: viewport.height,
-                slotWidth: slotSize.size.width,
-                slotHeight: slotSize.size.height,
-                zoomedSlotWidth: slotSize.zoomed.width,
-                zoomedSlotHeight: slotSize.zoomed.height,
-                canvasWidth: undefined,
-                canvasHeight: undefined,
-                renderWidth: undefined,
-                renderHeight: undefined,
-                renderTransform: undefined,
-            }
-            geom.docAspectRatio = geom.docWidth > 0 ? geom.docHeight / geom.docWidth : 0;
-            geom.slotAspectRatio = geom.slotWidth > 0 ? geom.slotHeight / geom.slotWidth : 0;
+            const geom = calculateGeometry(viewport);
 
-            calculateGeometry(geom);
+            canvas.style.width = Math.floor(geom.canvas.w) + "px";
+            canvas.style.height = Math.floor(geom.canvas.h) + "px";
+            canvas.width = Math.floor(geom.render.w);
+            canvas.height = Math.floor(geom.render.h);
 
-            canvas.style.width = Math.floor(geom.canvasWidth) + "px";
-            canvas.style.height = Math.floor(geom.canvasHeight) + "px";
-            canvas.width = Math.floor(geom.renderWidth);
-            canvas.height = Math.floor(geom.renderHeight);
+            const graphicsContext = canvas.getContext("2d");
+            graphicsContext.clearRect(0, 0, canvas.width, canvas.height);
 
             const renderContext = {
-                canvasContext: canvas.getContext("2d"),
-                transform: geom.renderTransform,
+                canvasContext: graphicsContext,
+                transform: geom.render.transform,
                 viewport,
             };
+            canvas.style.position = 'relative';
+            canvas.style.top = geom.offset.y + "px";
+            canvas.style.left = geom.offset.x + "px";
             renderTask = page.render(renderContext);
             return renderTask.promise;
         }
