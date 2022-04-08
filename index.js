@@ -67,4 +67,16 @@ module.exports = {
 	static: {
 		'pdf.worker.js': path.join(__dirname, 'vendor', 'pdf.worker.min.js'),
 	},
+	init: {
+		types: {
+			'application/pdf': {
+				options: {
+					renderer: 'pdf',
+					scale: 'contain',
+					border: true,
+					shadow: true,
+				},
+			},
+		},
+	},
 };
