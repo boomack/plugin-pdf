@@ -23,8 +23,8 @@ window.boomackPluginPdf = {
             canvas.style.boxShadow = boomack.replaceThemeProperties('0 3px ' + shadow + 'px ${light-grey}');
         }
 
-        const slotId = boomack.getSlotIdFor(canvas);
-        const slot = document.getElementById('slot-' + slotId);
+        const slot = boomack.findSlot(canvas);
+        const slotId = boomack.getSlotId(slot);
         const slotContentScale = slot.classList.contains('content-scale')
             ? slot.getAttribute('data-scale')
             : null;
