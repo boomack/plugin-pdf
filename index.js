@@ -10,8 +10,11 @@ function cleanUpOptions(o) {
 
 function rendererPdf (url, {options, staticBase}) {
 	cleanUpOptions(options);
+	let classes = 'pdf-view';
+	if (options.border) classes += ' with-border';
+	if (options.shadow) classes += ' with-shadow';
 	const eId = uuid();
-	const html = `<canvas class="pdf-view" id="pdf-view-${eId}" style="display:none; direction: ltr;"></canvas><script>
+	const html = `<canvas class="${classes}" id="pdf-view-${eId}" style="display:none;"></canvas><script>
 	boomack.run(function () {
 		try {
 			boomackPluginPdf.initialize('${eId}', '${staticBase}', '${url}', ${JSON.stringify(options)});

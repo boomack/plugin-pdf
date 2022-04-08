@@ -14,3 +14,7 @@
     display: block;
     margin: 0;
 }
+.pdf-view {
+    direction: ltr;
+    box-sizing: border-box;
+}

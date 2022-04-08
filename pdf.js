@@ -7,11 +7,22 @@ var pdfjsLib;
 
 window.boomackPluginPdf = {
 
-    initialize: function (eId, staticBase, url, { pageNo, pageLabel }) {
+    initialize: function (eId, staticBase, url, { pageNo, pageLabel, border, shadow }) {
 
         pdfjsLib.GlobalWorkerOptions.workerSrc = staticBase + 'pdf.worker.js';
 
         const canvas = document.getElementById('pdf-view-' + eId);
+        if (border) {
+            const borderWidth = Number.parseInt(border);
+            border = Number.isNaN(borderWidth) ? 1 : borderWidth;
+            canvas.style.border = boomack.replaceThemeProperties(border + 'px solid ${light-grey}');
+        }
+        if (shadow) {
+            const shadowSize = Number.parseInt(shadow);
+            shadow = Number.isNaN(shadowSize) ? 9 : shadowSize;
+            canvas.style.boxShadow = boomack.replaceThemeProperties('0 3px ' + shadow + 'px ${light-grey}');
+        }
+
         const slotId = boomack.getSlotIdFor(canvas);
         const slot = document.getElementById('slot-' + slotId);
         const slotContentScale = slot.classList.contains('content-scale')
@@ -53,8 +64,9 @@ window.boomackPluginPdf = {
         };
 
         function calculateGeometry(viewport) {
-            const slotWidth = slotSize.size.width;
-            const slotHeight = slotSize.size.height;
+            const borderAddOn = border ? 2 : 0;
+            const slotWidth = slotSize.size.width - borderAddOn;
+            const slotHeight = slotSize.size.height - borderAddOn;
             const slotAR = slotWidth > 0 ? slotHeight / slotWidth : 0;
             const zoomFactor = slotWidth > slotHeight
                 ? slotWidth / slotSize.zoomed.width
@@ -165,6 +177,8 @@ window.boomackPluginPdf = {
                         0, 0];
                     break;
             }
+            g.canvas.w += borderAddOn;
+            g.canvas.h += borderAddOn;
             return g;
         }
 
