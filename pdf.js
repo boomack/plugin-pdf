@@ -7,7 +7,7 @@ var pdfjsLib;
 
 window.boomackPluginPdf = {
 
-    initialize: function (eId, staticBase, url, { pageNo }) {
+    initialize: function (eId, staticBase, url, { pageNo, pageLabel }) {
 
         pdfjsLib.GlobalWorkerOptions.workerSrc = staticBase + 'pdf.worker.js';
 
@@ -27,6 +27,7 @@ window.boomackPluginPdf = {
         let progressBar = progressElement.querySelector('.pdf-progress-bar');
 
         let pdf = null;
+        let pageLabels = null;
         let page = null;
         let renderTask = null;
 
@@ -198,8 +199,18 @@ window.boomackPluginPdf = {
             return renderTask.promise;
         }
 
+        function getPageIndex() {
+            let pageIndex = 0;
+            if (pageNo) {
+                pageIndex = pageNo - 1;
+            } else if (pageLabel) {
+                const discoveredPageIndex = pageLabels.indexOf(pageLabel);
+                if (discoveredPageIndex >= 0) pageIndex = discoveredPageIndex;
+            }
+            return pageIndex;
+        }
+
         function onResize(size, zoomedSize) {
-            // console.log('size', size, 'zoomed', zoomedSize);
             slotSize.size = size;
             slotSize.zoomed = zoomedSize;
             render().catch(err => console.warn(err.message));
@@ -211,7 +222,8 @@ window.boomackPluginPdf = {
 
         (async () => {
             if (!pdf) pdf = await loadingTask.promise;
-            if (!page) page = await pdf.getPage(pageNo);
+            if (!pageLabels) pageLabels = await pdf.getPageLabels() || [];
+            if (!page) page = await pdf.getPage(getPageIndex() + 1);
             render();
         })();
     }

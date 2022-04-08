@@ -4,8 +4,8 @@ const path = require('path');
 const { v4: uuid } = require('uuid');
 
 function cleanUpOptions(o) {
-	o.pageNo = Number.parseInt(o.pageNo || 1);
-	if (Number.isNaN(o.pageNo)) o.pageNo = 1;
+	o.pageNo = Number.parseInt(o.pageNo);
+	if (Number.isNaN(o.pageNo)) o.pageNo = null;
 }
 
 function rendererPdf (url, {options, staticBase}) {
