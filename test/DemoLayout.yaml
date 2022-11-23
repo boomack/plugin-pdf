@@ -1,0 +1,6 @@
+type: grid
+grid:
+  columns: 3
+slots:
+  a: { columnSpan: 1 }
+  b: { column: 1, columnSpan: 2 }
