@@ -7,7 +7,13 @@ var pdfjsLib;
 
 window.boomackPluginPdf = {
 
-    initialize: function (eId, staticBase, url, { pageNo, pageLabel, border, shadow }) {
+    initialize: function (eId, staticBase, url, {
+        pageNo,
+        pageLabel,
+        border,
+        shadow,
+        controls,
+    }) {
 
         pdfjsLib.GlobalWorkerOptions.workerSrc = staticBase + 'pdf.worker.js';
 
