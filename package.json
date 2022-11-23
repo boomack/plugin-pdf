@@ -1,6 +1,6 @@
 {
   "name": "boomack-plugin-pdf",
-  "version": "0.1.0-dev",
+  "version": "0.1.0",
   "description": "Boomack PlugIn for rendering PDFs",
   "main": "index.js",
   "scripts": {
