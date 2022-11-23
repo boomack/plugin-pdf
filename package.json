@@ -24,9 +24,9 @@
   "author": "Tobias Kiertscher <dev@mastersign.de>",
   "license": "MIT",
   "dependencies": {
-    "uuid": "^8.3.2"
+    "uuid": "^9.0.0"
   },
   "devDependencies": {
-    "pdfjs-dist": "^2.13.216"
+    "pdfjs-dist": "^3.0.279"
   }
 }
