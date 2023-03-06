@@ -1,5 +1,21 @@
 # Boomack Plug-In PDF
 
+## Installation
+
+If your using the Windows MSI installer for Boomack, this plug-in is installed by default.
+You can however, deselect it in the setup dialog during the installation.
+
+The Docker image also contains this plug-in.
+
+If you are using _npm_ for installation, you can install this plug-in with:
+
+==| TABS |==
+::| Shell / Command Line
+```txt
+npm i -g boomack-plugin-pdf
+```
+==|------|==
+
 ## Features
 
 Plug-In ID: **`pdf`**
