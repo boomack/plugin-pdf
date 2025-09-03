@@ -27,6 +27,6 @@
     "uuid": "^9.0.0"
   },
   "devDependencies": {
-    "pdfjs-dist": "^3.0.279"
+    "pdfjs-dist": "^3.11.174"
   }
 }
