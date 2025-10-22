@@ -27,14 +27,6 @@ export default {
 	renderers: {
 		'pdf': rendererPdf,
 	},
-	modules: {
-		'pdf': {
-			path: path.join(__dirname, 'vendor', 'pdf.min.mjs'),
-		},
-		'pdf-view': {
-			path: path.join(__dirname, 'pdf-view.mjs'),
-		},
-	},
 	styles: {
 		'pdf': [
 			path.join(__dirname, 'pdf-view.css'),
@@ -42,6 +34,14 @@ export default {
 	},
 	static: {
 		'pdf.worker.mjs': path.join(__dirname, 'vendor', 'pdf.worker.min.mjs'),
+	},
+	modules: {
+		'pdfjs-dist': {
+			path: path.join(__dirname, 'vendor', 'pdf.min.mjs'),
+		},
+		'pdf-view': {
+			path: path.join(__dirname, 'pdf-view.mjs'),
+		},
 	},
 	init: {
 		types: {
@@ -72,7 +72,7 @@ function rendererPdf (url, {options, staticBase}) {
 	import { initializePdfView } from 'pdf-view'
 	boomack.run(function () {
 		try {
-			initializePdf('${eId}', '${staticBase}', '${url}', ${JSON.stringify(options)});
+			initializePdfView('${eId}', '${staticBase}', '${url}', ${JSON.stringify(options)});
 		} catch (err) {
 			console.error(err);
 			$('#pdf-view-${eId}').replaceWith('<div class="ui error message"><div class="header">Error while rendering PDF</div><div class="content">' + err.message + '</div></div>');

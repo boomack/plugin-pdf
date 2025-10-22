@@ -2,7 +2,7 @@
  * @typedef { import('./node_modules/pdfjs-dist/types/src/display/api').OnProgressParameters } OnProgressParameters
  */
 
-import { getDocument, GlobalWorkerOptions } from 'pdf';
+import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist';
 
 export function initializePdfView(eId, staticBase, url, {
     pageNo,

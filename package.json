@@ -2,6 +2,7 @@
   "name": "boomack-plugin-pdf",
   "version": "0.2.0-dev",
   "description": "Boomack PlugIn for rendering PDFs",
+  "type": "module",
   "main": "index.js",
   "scripts": {
     "update-pdfjs": "node update-client-resources.js"
