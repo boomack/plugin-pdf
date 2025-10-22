@@ -1,22 +1,23 @@
-/* jshint esversion: 8 */
+import { dirname, join } from 'node:path';
+import { mkdirSync, copyFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
-const path = require('path');
-const fs = require('fs');
+const __dirname = dirname(fileURLToPath(import.meta.url));
 
-const nodeModulesDir = path.join(__dirname, 'node_modules');
-const trgDir = path.join(__dirname, 'vendor');
+const nodeModulesDir = join(__dirname, 'node_modules');
+const trgDir = join(__dirname, 'vendor');
 const files = [
 	{
-		src: path.join(nodeModulesDir, 'pdfjs-dist', 'build', 'pdf.min.js'),
-		trg: 'pdf.min.js'
+		src: join(nodeModulesDir, 'pdfjs-dist', 'build', 'pdf.min.mjs'),
+		trg: 'pdf.min.mjs'
 	},
 	{
-		src: path.join(nodeModulesDir, 'pdfjs-dist', 'build', 'pdf.worker.min.js'),
-		trg: 'pdf.worker.min.js'
+		src: join(nodeModulesDir, 'pdfjs-dist', 'build', 'pdf.worker.min.mjs'),
+		trg: 'pdf.worker.min.mjs'
 	},
 ];
 
-fs.mkdirSync(trgDir, { recursive: true });
+mkdirSync(trgDir, { recursive: true });
 files.forEach(({src, trg}) => {
-	fs.copyFileSync(src, path.join(trgDir, trg));
+	copyFileSync(src, join(trgDir, trg));
 });

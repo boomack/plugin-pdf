@@ -1,7 +1,8 @@
 {
   "name": "boomack-plugin-pdf",
-  "version": "0.1.1",
+  "version": "0.2.0-dev",
   "description": "Boomack PlugIn for rendering PDFs",
+  "type": "module",
   "main": "index.js",
   "scripts": {
     "update-pdfjs": "node update-client-resources.js"
@@ -24,9 +25,9 @@
   "author": "Tobias Kiertscher <dev@mastersign.de>",
   "license": "MIT",
   "dependencies": {
-    "uuid": "9.0.1"
+    "uuid": "13.0.0"
   },
   "devDependencies": {
-    "pdfjs-dist": "3.11.174"
+    "pdfjs-dist": "5.4.296"
   }
 }
