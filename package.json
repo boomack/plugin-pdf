@@ -10,8 +10,8 @@
   "files": [
     "vendor",
     "index.js",
-    "pdf.js",
-    "pdf.css"
+    "pdf-view.mjs",
+    "pdf-view.css"
   ],
   "repository": {
     "type": "git",
